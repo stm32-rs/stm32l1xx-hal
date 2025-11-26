@@ -115,17 +115,17 @@ macro_rules! timers {
 
                 /// Starts listening
                 pub fn listen(&mut self) {
-                    self.tim.dier.write(|w| w.uie().set_bit());
+                    self.tim.dier.modify(|_, w| w.uie().set_bit());
                 }
 
                 /// Stops listening
                 pub fn unlisten(&mut self) {
-                    self.tim.dier.write(|w| w.uie().clear_bit());
+                    self.tim.dier.modify(|_, w| w.uie().clear_bit());
                 }
 
                 /// Clears interrupt flag
                 pub fn clear_irq(&mut self) {
-                    self.tim.sr.write(|w| w.uif().clear_bit());
+                    self.tim.sr.modify(|_, w| w.uif().clear_bit());
                 }
 
                 /// Releases the TIM peripheral
@@ -151,7 +151,7 @@ macro_rules! timers {
                     let ticks = self.clocks.$timclk().0 / freq;
                     let psc = u16((ticks - 1) / (1 << 16)).unwrap();
 
-                    self.tim.psc.write(|w| unsafe { w.psc().bits(psc) });
+                    self.tim.psc.write(|w| w.psc().bits(psc) );
                     self.tim.arr.write(|w| unsafe { w.bits(ticks / u32(psc + 1)) });
 
                     self.tim.cr1.modify(|_, w| w.urs().set_bit());
